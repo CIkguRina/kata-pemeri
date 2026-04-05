@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi Head-Tilting: Ialah vs Adalah!</title>
+    <style>
+        :root {
+            --primary-color: #4CC9F0;
+            --secondary-color: #4895EF;
+            --success-color: #4AD66D;
+            --error-color: #F72585;
+            --text-color: #2B2D42;
+            --bg-color: #F8F9FA;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            border: 5px solid var(--primary-color);
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px #e0e0e0;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        #progress-bar-container {
+            width: 100%;
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--success-color);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        #sentence-box {
+            font-size: 1.8rem;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f1f8ff;
+            border-radius: 15px;
+            line-height: 1.4;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+        }
+
+        .choice-btn {
+            flex: 1;
+            padding: 40px 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            color: white;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.1);
+        }
+
+        /* Efek Head-Tilting */
+        #btn-ialah {
+            background-color: #7209B7;
+            transform: rotate(-5deg);
+        }
+
+        #btn-ialah:hover {
+            transform: rotate(-8deg) scale(1.05);
+            background-color: #560BAD;
+        }
+
+        #btn-adalah {
+            background-color: #F72585;
+            transform: rotate(5deg);
+        }
+
+        #btn-adalah:hover {
+            transform: rotate(8deg) scale(1.05);
+            background-color: #B5179E;
+        }
+
+        .choice-btn:active {
+            transform: translateY(4px);
+        }
+
+        #feedback {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+        }
+
+        .correct { background-color: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .wrong { background-color: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+
+        #next-btn {
+            display: none;
+            margin: 20px auto 0;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+
+        #next-btn:hover { background: var(--primary-color); }
+
+        #result-screen {
+            display: none;
+        }
+
+        .shortcut-hint {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="quiz-screen">
+        <h1>Misi Head-Tilting: Ialah vs Adalah!</h1>
+        
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <div class="stats-container">
+            <span>Soalan: <span id="current-pos">1</span>/15</span>
+            <span>Skor: <span id="score">0</span></span>
+        </div>
+
+        <div id="sentence-box">
+            Memuatkan soalan...
+        </div>
+
+        <div class="buttons-container" id="action-buttons">
+            <button class="choice-btn" id="btn-ialah" onclick="checkAnswer('ialah')">
+                ← IALAH
+            </button>
+            <button class="choice-btn" id="btn-adalah" onclick="checkAnswer('adalah')">
+                ADALAH →
+            </button>
+        </div>
+
+        <div id="feedback"></div>
+        <button id="next-btn" onclick="nextQuestion()">Seterusnya</button>
+        
+        <p class="shortcut-hint">Gunakan kekunci panah ← atau → pada papan kekunci!</p>
+    </div>
+
+    <div id="result-screen">
+        <h1>Tamat Permainan!</h1>
+        <p style="font-size: 1.5rem;">Hebat! Kamu telah menyelesaikan misi ini.</p>
+        <div id="final-score" style="font-size: 3rem; margin: 20px 0; color: var(--secondary-color); font-weight: bold;"></div>
+        <button id="restart-btn" class="next-btn" style="display:inline-block;" onclick="location.reload()">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+    /* GURU BOLEH UBAH SOALAN DI SINI 
+       ialah: digunakan di hadapan Frasa Nama.
+       adalah: digunakan di hadapan Frasa Sendi Nama atau Frasa Adjektif.
+    */
+    const questions = [
+        { s: "Hobi kakak saya _______ membaca buku cerita.", a: "ialah", p: "'Membaca buku cerita' ialah Frasa Nama." },
+        { s: "Warna kegemaran adik _______ biru laut.", a: "ialah", p: "'Biru laut' ialah Frasa Nama." },
+        { s: "Keputusan itu _______ sangat adil bagi semua.", a: "adalah", p: "'Sangat adil' ialah Frasa Adjektif." },
+        { s: "Tarikh tutup penyertaan _______ pada hari Isnin.", a: "adalah", p: "'Pada' ialah Kata Sendi Nama." },
+        { s: "Beliau _______ guru kelas kami yang baharu.", a: "ialah", p: "'Guru kelas' ialah Frasa Nama." },
+        { s: "Tujuan lawatan ini _______ untuk menambah ilmu.", a: "adalah", p: "'Untuk' ialah Kata Sendi Nama." },
+        { s: "Berita yang tersebar itu _______ tidak benar.", a: "adalah", p: "'Tidak benar' ialah Frasa Adjektif." },
+        { s: "Encik Azman _______ pengurus di syarikat itu.", a: "ialah", p: "'Pengurus' ialah Frasa Nama." },
+        { s: "Makanan itu _______ sangat pedas.", a: "adalah", p: "'Sangat pedas' ialah Frasa Adjektif." },
+        { s: "Hadiah ini _______ untuk ibu tercinta.", a: "adalah", p: "'Untuk' ialah Kata Sendi Nama." },
+        { s: "Bapa saya _______ seorang doktor pakar.", a: "ialah", p: "'Seorang doktor' ialah Frasa Nama." },
+        { s: "Rumah besar itu _______ kepunyaan Pak Abu.", a: "ialah", p: "'Kepunyaan' berfungsi sebagai Frasa Nama di sini." },
+        { s: "Latihan itu _______ sangat mencabar.", a: "adalah", p: "'Sangat mencabar' ialah Frasa Adjektif." },
+        { s: "Faedah bersukan _______ bagi menyihatkan badan.", a: "adalah", p: "'Bagi' ialah Kata Sendi Nama." },
+        { s: "Kuala Lumpur _______ ibu negara Malaysia.", a: "ialah", p: "'Ibu negara' ialah Frasa Nama." }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let canAnswer = true;
+
+    const sentenceBox = document.getElementById('sentence-box');
+    const feedbackBox = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreDisplay = document.getElementById('score');
+    const currentPosDisplay = document.getElementById('current-pos');
+    const progressBar = document.getElementById('progress-bar');
+
+    function initGame() {
+        // Rawakkan soalan jika mahu, tapi untuk murid Tahun 5 kita ikut turutan pun boleh.
+        showQuestion();
+    }
+
+    function showQuestion() {
+        canAnswer = true;
+        const q = questions[currentIdx];
+        sentenceBox.innerText = q.s;
+        feedbackBox.style.display = 'none';
+        nextBtn.style.display = 'none';
+        document.getElementById('action-buttons').style.opacity = '1';
+        
+        currentPosDisplay.innerText = currentIdx + 1;
+        progressBar.style.width = `${(currentIdx / questions.length) * 100}%`;
+    }
+
+    function checkAnswer(userChoice) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const correctAnswer = questions[currentIdx].a;
+        feedbackBox.style.display = 'block';
+        document.getElementById('action-buttons').style.opacity = '0.5';
+
+        if (userChoice === correctAnswer) {
+            score++;
+            scoreDisplay.innerText = score;
+            feedbackBox.className = 'correct';
+            feedbackBox.innerHTML = `<strong>Betul! Syabas.</strong><br>${questions[currentIdx].p}`;
+        } else {
+            feedbackBox.className = 'wrong';
+            feedbackBox.innerHTML = `<strong>Kurang Tepat.</strong> Jawapan yang betul ialah <u>${correctAnswer.toUpperCase()}</u>.<br>${questions[currentIdx].p}`;
+        }
+
+        nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        const resultScreen = document.getElementById('result-screen');
+        resultScreen.style.display = 'block';
+        document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+        progressBar.style.width = '100%';
+    }
+
+    // Sokongan Papan Kekunci
+    document.addEventListener('keydown', (e) => {
+        if (e.key === "ArrowLeft") checkAnswer('ialah');
+        if (e.key === "ArrowRight") checkAnswer('adalah');
+        if (e.key === "Enter" && nextBtn.style.display === 'block') nextQuestion();
+    });
+
+    initGame();
+</script>
+
+</body>
+</html>
